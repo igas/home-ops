@@ -31,6 +31,8 @@ spec:
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
+            # Let the CLI start a private server for this job instead of connecting to the image's default URL.
+            command: ["/usr/bin/env", "-u", "RECYCLARR_SERVER_URL", "/app/recyclarr/recyclarr"]
             args:
               - sync
             securityContext:
@@ -41,7 +43,7 @@ spec:
               requests:
                 cpu: 10m
               limits:
-                memory: 128Mi
+                memory: 384Mi
         pod:
           restartPolicy: Never
     defaultPodOptions:
