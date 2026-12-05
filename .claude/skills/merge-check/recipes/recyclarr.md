@@ -35,4 +35,6 @@ None exists yet. A real sync writes to Sonarr and Radarr, so a throwaway Pod run
 
 ## Precedent
 
+Version 9 changes the container entrypoint: the v8 CronJob's `args: [sync]` no longer runs a one-shot sync. Check the [v9 upgrade guide](https://recyclarr.dev/guide/upgrade-guide/v9.0/) and [onedr0p #12299](https://github.com/onedr0p/home-ops/pull/12299) for the server, API key, schedule and state-volume changes before reviewing an image-only PR.
+
 onedr0p bumps the same image, usually within a day of release: `gh pr list -R onedr0p/home-ops --state merged --search "recyclarr"`. The search also returns his sonarr and radarr PRs, so match on the title.

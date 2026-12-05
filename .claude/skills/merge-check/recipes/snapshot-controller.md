@@ -15,6 +15,8 @@ The chart's default `controller.args.featureGates: CSIVolumeGroupSnapshot=true` 
 
 ## CRDs live in templates
 
+For chart 5.4.1 the target binary still registers `VolumeGroupSnapshot` as GA, default true, in [`pkg/features/features.go` at v8.7.1](https://github.com/kubernetes-csi/external-snapshotter/blob/v8.7.1/pkg/features/features.go). The rendered `--feature-gates=CSIVolumeGroupSnapshot=true` remains valid. Check registration at the exact app tag before treating a planned gate removal as shipped.
+
 The chart renders the snapshot CRDs from `templates/crds.yaml`, not `crds/`, so Helm owns them. If the HelmRelease is uninstalled (for example, the Kustomization is pruned), Helm deletes the CRDs along with every VolumeSnapshot, and VolSync relies on those. From 5.3.0, `keepCRDs: true` annotates the CRDs `helm.sh/resource-policy: keep`. We don't set it yet (as of 2026-10-05). Any change to how the chart templates the CRDs is worth a rendered diff:
 
 ```
