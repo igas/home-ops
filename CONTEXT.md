@@ -11,7 +11,7 @@ The outcome of a merge check on one PR: `safe`, `safe with prep`, or `hold`. An 
 _Avoid_: result, status, approval
 
 **Prep**:
-The action the operator takes before or right after merging a `safe with prep` PR.
+An action before or after merging a `safe with prep` PR. The agent runs available checks and reports the outcome; the operator makes decisions that require their authorization.
 _Avoid_: follow-up, TODO
 
 **Preflight**:

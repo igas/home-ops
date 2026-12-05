@@ -106,6 +106,8 @@ The v21.2.0 tag is readable again as of 2026-11-10. Dereferencing its annotated 
 
 Read Ceph health independently of HelmRelease/CephCluster Ready. On 2026-11-10 both remained Ready while `ceph health detail` reported unmuted `MON_DISK_LOW` with mon.i at 29% available. That fails the health gate even with all PGs active+clean. Resolve monitor filesystem pressure before an upgrade; this is distinct from the deliberate CephX warning mutes.
 
+On the December 5 re-review of #909, live Rook 1.21.2 supported Umbrella and `MON_DISK_LOW` was absent. `MON_CLOCK_SKEW` on mon.h still failed the health gate even though all PGs were clean. Recheck the exact current health codes and the running operator on every rebase.
+
 ## `network.provider: host`
 
 The cluster HelmRelease sets `network.provider: host` with public and cluster ranges on 192.168.6.0/24. Release notes that mention host networking or `provider host` apply here. Example: rook#18454 in v1.20.8 put OSD prepare pods back on the host network after a regression had moved them to the pod network. They worked in the meantime only because the pod network can reach the node IPs.

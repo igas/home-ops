@@ -1,6 +1,6 @@
 ---
 name: merge-check
-description: Decide whether a Renovate bump PR is safe to merge, post the verdict on the PR.
+description: Review Renovate bumps, run available checks, and report the verdict and rollout.
 disable-model-invocation: true
 ---
 
@@ -18,7 +18,7 @@ Read `CONTEXT.md` first for the vocabulary (verdict, preflight, recipe, preceden
 
 A verdict is **current** when the newest merge-check comment on the PR names the PR's head SHA. Renovate rebases often, so a stale verdict is reviewed again.
 
-Terminal output is one line per PR: number, verdict, comment URL. Everything else goes in the PR comment.
+Report one line per reviewed PR: number, verdict, comment URL. For `hold`, add one plain sentence with the decisive blocker. When asked about prep or to follow up on a PR, report what you checked, what remains blocked, and what you can take on next.
 
 ## Layer order
 
@@ -36,8 +36,8 @@ A `hold` on a lower layer never blocks the layers above, but every later comment
 Three, and only three:
 
 - `safe`: merge as is.
-- `safe with prep`: merge, but the **Prep** line says what to do first or straight after.
-- `hold`: a real risk outside the accepted downtime budget, **or** a mandatory check could not be completed. Unverified is never `safe`.
+- `safe with prep`: complete the actions under **Prep** before or after merge, as specified.
+- `hold`: a real risk outside the accepted downtime budget or an incomplete mandatory check. Put the decisive blocker in a single plain sentence under **Why**, such as “The nodes run Linux 6, but this change requires Linux 7.”
 
 Labels follow the verdict: `safe` and `safe with prep` set `ready-for-human`; `hold` sets `needs-info`. Remove whichever of the two the PR carried before.
 
@@ -45,9 +45,15 @@ Labels follow the verdict: `safe` and `safe with prep` set `ready-for-human`; `h
 
 The operator accepts up to **10 minutes of service downtime per dependency upgrade**, including interrupted streams and temporary gateway unavailability. Confirmed by the operator on 2026-11-09 while approving PR #930.
 
-Use `safe with prep` rather than `hold` when the only remaining concern is a temporary interruption expected to recover within this budget. State the evidence for recovery and the remaining uncertainty. The **Prep** line requires checking service recovery after rollout; if an interruption reaches 10 minutes, report that the budget is exceeded and seek a recovery decision. The budget is an acceptance limit, not a guarantee about rollout duration.
+Use `safe with prep` rather than `hold` when the only remaining concern is a temporary interruption expected to recover within this budget. State the evidence for recovery and the remaining uncertainty. If an interruption reaches 10 minutes, report that the budget is exceeded and seek a recovery decision. The budget is an acceptance limit, not a guarantee about rollout duration.
 
 Explicit operator acceptance may waive a downtime-only preflight or recipe gap for the specified PR. Record the acceptance and retain the unrun check under **Preflight** and **Recipe gaps**; do not describe it as verified. Keep `hold` for data loss, security failures, incompatible configuration, missing mandatory release/CI/cluster checks, or unresolved failure to recover. This budget alone does not authorize merging PRs or changing production resources.
+
+## Own the follow-up
+
+- **Before merge.** Run available read-only checks and capture any baseline the recipe needs. If a health gate blocks prep, investigate it with read-only checks and report the current symptom and what it blocks. List only remaining work under **Prep**, with an owner and timing; keep actions the agent can perform with the agent.
+- **After merge.** When asked to handle or verify a PR, check its live state. If it has merged, follow the component recipe through deployment of the target version and service recovery. Compare with the baseline and post the observed results on the PR. If the PR is still open, finish pre-merge work and say explicitly that you can verify the rollout and report back after merge. If you cannot observe the rollout, report the last verified state and what remains unverified.
+- **Operator decision.** Ask only for actions that need the operator, including merge authorization or production changes outside the allowed preflight. A follow-up request authorizes read-only investigation and verification; it does not by itself authorize a merge, a production change, or bypassing a health gate.
 
 ## Review one PR
 
@@ -72,7 +78,7 @@ Work through every step. The **Checked** line of the comment lists exactly what 
 
 8. **Preflight, when earned.** Static review names a specific runtime risk, and a [recipe](recipes/) exists for it. Write the risk in one sentence before touching the cluster. The only cluster writes allowed are creating and deleting a single throwaway Pod in the component's namespace, with fresh labels so no controller adopts it. Record command and result under **Preflight**. A named risk with no recipe is a **recipe gap**: verdict `hold`, unless the accepted downtime policy applies. The gap goes in the comment in either case.
 
-9. **Post.** Write the comment in the shape below, `gh pr comment <n> --body-file`, then swap the label. A new comment every run; history stays on the PR.
+9. **Finish prep and post.** Apply [Own the follow-up](#own-the-follow-up) before writing the verdict. Recheck the PR head, post with `gh pr comment <n> --body-file`, then set the verdict label. A new verdict comment every review; history stays on the PR. Post prep or rollout results separately when the verdict is unchanged.
 
 10. **Grow the recipes.** When the review taught something reusable about a component (a preflight that worked, a gotcha the release notes hid, a cluster-specific setting), add or extend its file under `recipes/` before moving to the next PR.
 
@@ -83,7 +89,9 @@ Work through every step. The **Checked** line of the comment lists exactly what 
 
 **Change**: <dep> <old> → <new> (<type>), running <old> in cluster, healthy.
 
-**Prep**: <only when the verdict needs it>
+**Prep**: <safe with prep only; remaining action, owner and timing>
+
+**Why**: <hold only; one sentence naming the blocker>
 
 **Findings**:
 1. <finding, with the release-note or diff link it came from>
@@ -96,4 +104,4 @@ Work through every step. The **Checked** line of the comment lists exactly what 
 > *This was generated by AI during review.*
 ```
 
-`Findings` says `none` when empty. `Change` for layer 1 reads the node versions instead of a HelmRelease.
+For `hold`, keep the reason in **Why** and use **Findings** for supporting evidence and links. `Findings` says `none` when empty. `Change` for layer 1 reads the node versions instead of a HelmRelease.

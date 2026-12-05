@@ -46,6 +46,8 @@ For the separate Gatus 5.38.0 bump, chart 0.6.0 still bundled Gatus 5.37.0. That
 
 Sidecar 0.6.1 changes Kubernetes/Gateway API client dependencies as well as chart defaults. The 0.6.0 to 0.6.1 comparison changes no non-test Go implementation or Dockerfile. An older 0.6.0 verdict is still stale when Renovate advances the image; review the dependency rebuild and do not describe chart-default Gatus changes as an additional app upgrade here.
 
+Sidecar 0.6.2 makes OpenShift Route discovery opt-in through its own flags, even in annotation-only mode. The image also switches to zstd compression in the release workflow without a Dockerfile change. Inspect the pinned architecture manifest's layer media types and compare them with the runtime versions on eligible nodes. When pod status reports a bare `sha256:…` as its image, compare it with the platform manifest's `config.digest`, not the multi-platform image digest.
+
 ## Verify endpoint preservation after a sidecar rollout
 
 Capture the endpoint keys and group counts before merging with the read-only API proxy:
